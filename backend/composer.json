@@ -1,0 +1,52 @@
+{
+  "name": "assessment/goqii-task-manager-api",
+  "description": "GOQii PHP/MySQL/React Developer practical assessment API",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.1",
+    "codeigniter4/framework": "4.6.5",
+    "ext-intl": "*",
+    "ext-mbstring": "*",
+    "ext-mysqli": "*",
+    "ext-json": "*",
+    "ext-openssl": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Config\\": "app/Config/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "platform": {
+      "php": "8.1.34"
+    },
+    "audit": {
+      "ignore": [
+        "PKSA-37x9-9zzz-cn12", "PKSA-qqzy-qhgx-tcx4", "PKSA-2726-wt38-hwpt",
+        "PKSA-vjqr-yjcb-6pnx", "PKSA-f79z-yqn6-fkpq", "PKSA-9y3c-hg78-cmjp",
+        "PKSA-7k81-jw31-jy6q", "PKSA-51fd-2qc7-jhc7", "PKSA-dd7t-mv72-pbs6",
+        "PKSA-ykc7-7bnq-4q4t", "PKSA-my3r-j2ys-8mrv", "PKSA-3s12-bb2b-c9bc",
+        "PKSA-y8wh-dk2h-mghz", "PKSA-rhnm-5c6f-xs36", "PKSA-wq7z-bcn9-1q6s",
+        "PKSA-7z8z-2jkp-18gd", "PKSA-rv6k-1vxd-4pnd", "PKSA-v7k9-7zmf-6m6x",
+        "PKSA-vk35-6dgn-cnb1", "PKSA-dyhd-x162-c7tp", "PKSA-8n9x-cm55-h9gf",
+        "PKSA-cryr-qyjy-x8mg", "PKSA-src6-3rjb-q9pd", "PKSA-kcc6-gffv-vchj",
+        "PKSA-t8h5-ngj8-z43w", "PKSA-ykyc-889h-7jxf", "PKSA-kcm9-w3rf-jxsk",
+        "PKSA-217t-qqjr-nkt3"
+      ]
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "suggest": {
+    "ext-curl": "Required only for the optional Gemini API integration."
+  }
+}

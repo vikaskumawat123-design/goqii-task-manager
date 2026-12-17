@@ -1,0 +1,27 @@
+FROM php:8.1-apache
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libicu-dev libcurl4-openssl-dev libonig-dev libzip-dev zip unzip \
+    && docker-php-ext-install intl mbstring mysqli pdo_mysql curl zip \
+    && a2enmod rewrite headers \
+    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/goqii-app.conf \
+    && echo "SetEnv CI_ENVIRONMENT production" >> /etc/apache2/conf-available/goqii-app.conf \
+    && a2enconf goqii-app \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
+
+# CI4 4.6.5 references CodeIgniter class constants that Composer does not define.
+RUN printf "<?php\nif (!defined('CodeIgniter\\COMPOSER_PATH')) {\n    define('CodeIgniter\\COMPOSER_PATH', '/var/www/html/vendor/autoload.php');\n}\nif (!defined('CodeIgniter\\\\Autoloader\\\\COMPOSER_PATH')) {\n    define('CodeIgniter\\\\Autoloader\\\\COMPOSER_PATH', '/var/www/html/vendor/autoload.php');\n}\nif (!defined('CodeIgniter\\EXIT_SUCCESS')) define('CodeIgniter\\EXIT_SUCCESS', 0);\nif (!defined('CodeIgniter\\EXIT_ERROR')) define('CodeIgniter\\EXIT_ERROR', 1);\nif (!defined('CodeIgniter\\EXIT_CONFIG')) define('CodeIgniter\\EXIT_CONFIG', 3);\nif (!defined('CodeIgniter\\EXIT_UNKNOWN_FILE')) define('CodeIgniter\\EXIT_UNKNOWN_FILE', 4);\nif (!defined('CodeIgniter\\EXIT_UNKNOWN_CLASS')) define('CodeIgniter\\EXIT_UNKNOWN_CLASS', 5);\nif (!defined('CodeIgniter\\EXIT_UNKNOWN_METHOD')) define('CodeIgniter\\EXIT_UNKNOWN_METHOD', 6);\nif (!defined('CodeIgniter\\EXIT_DATABASE')) define('CodeIgniter\\EXIT_DATABASE', 7);\nif (!defined('CodeIgniter\\Debug\\EXIT_ERROR')) define('CodeIgniter\\Debug\\EXIT_ERROR', 1);\nif (!defined('ENVIRONMENT')) define('ENVIRONMENT', getenv('CI_ENVIRONMENT') ?: 'production');\n\$_ci_debug = ENVIRONMENT === 'development';\nif (!defined('CodeIgniter\\CI_DEBUG')) define('CodeIgniter\\CI_DEBUG', \$_ci_debug);\nif (!defined('CodeIgniter\\Log\\CI_DEBUG')) define('CodeIgniter\\Log\\CI_DEBUG', \$_ci_debug);\nif (!defined('CodeIgniter\\Debug\\CI_DEBUG')) define('CodeIgniter\\Debug\\CI_DEBUG', \$_ci_debug);\n" > /usr/local/etc/php/composer-path.php \
+    && echo "auto_prepend_file=/usr/local/etc/php/composer-path.php" > /usr/local/etc/php/conf.d/composer-path.ini
+
+WORKDIR /var/www/html
+COPY backend/ ./
+RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader \
+    && mkdir -p writable/cache writable/logs writable/session writable/uploads \
+    && chown -R www-data:www-data writable
+
+EXPOSE 80
+CMD ["apache2-foreground"]

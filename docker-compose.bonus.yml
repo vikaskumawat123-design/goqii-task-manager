@@ -1,0 +1,30 @@
+services:
+  bonus-postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: goqii_bonus
+      POSTGRES_USER: goqii_bonus
+      POSTGRES_PASSWORD: ${BONUS_POSTGRES_PASSWORD:?Set BONUS_POSTGRES_PASSWORD in root .env}
+    ports: ["5433:5432"]
+    volumes:
+      - bonus_pg_data:/var/lib/postgresql/data
+      - ./bonus/node-postgres/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goqii_bonus -d goqii_bonus"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  bonus-node:
+    build: ./bonus/node-postgres
+    environment:
+      PORT: 8090
+      DATABASE_URL: postgres://goqii_bonus:${BONUS_POSTGRES_PASSWORD}@bonus-postgres:5432/goqii_bonus
+      BONUS_JWT_SECRET: ${BONUS_JWT_SECRET:?Set BONUS_JWT_SECRET in root .env}
+    depends_on:
+      bonus-postgres:
+        condition: service_healthy
+    ports: ["8090:8090"]
+
+volumes:
+  bonus_pg_data:

@@ -1,0 +1,28 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# PHP / CodeIgniter
+backend/vendor/
+backend/writable/cache/*
+!backend/writable/cache/index.html
+backend/writable/logs/*
+!backend/writable/logs/index.html
+backend/writable/session/*
+!backend/writable/session/index.html
+backend/writable/uploads/*
+!backend/writable/uploads/index.html
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+bonus/node-postgres/node_modules/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.log

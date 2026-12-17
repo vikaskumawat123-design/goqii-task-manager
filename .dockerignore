@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.docker.example
+backend/.env
+backend/vendor
+backend/writable/logs/*
+backend/writable/session/*
+frontend/node_modules
+frontend/dist
+bonus/node-postgres/node_modules
